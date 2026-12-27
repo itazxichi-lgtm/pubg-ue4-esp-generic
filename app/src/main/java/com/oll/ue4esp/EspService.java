@@ -8,7 +8,6 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.PixelFormat;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -131,9 +130,32 @@ public final class EspService extends Service {
         windowManager.addView(overlay, p);
     }
 
+    private String pickAsset() {
+        boolean is64 = false;
+        if (Build.SUPPORTED_64_BIT_ABIS != null && Build.SUPPORTED_64_BIT_ABIS.length > 0) {
+            is64 = true;
+        }
+        if (Build.SUPPORTED_ABIS != null) {
+            for (String abi : Build.SUPPORTED_ABIS) {
+                if (abi != null && abi.contains("64")) {
+                    is64 = true;
+                    break;
+                }
+            }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            try {
+                is64 = android.os.Process.is64Bit();
+            } catch (Throwable ignored) {
+            }
+        }
+        return is64 ? "esphelper64" : "esphelper32";
+    }
+
     private File installHelper() {
-        File out = new File(getFilesDir(), "esphelper64");
-        try (InputStream in = getAssets().open("esphelper64");
+        String assetName = pickAsset();
+        File out = new File(getFilesDir(), assetName);
+        try (InputStream in = getAssets().open(assetName);
              OutputStream os = new FileOutputStream(out)) {
             byte[] buf = new byte[16384];
             int n;
@@ -225,11 +247,6 @@ public final class EspService extends Service {
         running = false;
         stopForeground(true);
         super.onDestroy();
-    }
-
-    @Override
-    public IBinder onBinder() {
-        return null;
     }
 
     @Override
