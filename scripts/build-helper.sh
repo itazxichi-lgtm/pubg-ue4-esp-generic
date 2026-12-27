@@ -3,8 +3,12 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$ROOT/native/esp_core.c"
-OUT64="$ROOT/app/src/main/assets/esphelper64"
-OUT32="$ROOT/app/src/main/assets/esphelper32"
+ASSETS="$ROOT/app/src/main/assets"
+OUT64="$ASSETS/esphelper64"
+OUT32="$ASSETS/esphelper32"
+
+# make sure assets directory exists before compiling
+mkdir -p "$ASSETS"
 
 NDK="${ANDROID_NDK_HOME:-}"
 if [[ -z "$NDK" ]]; then
